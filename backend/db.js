@@ -13,12 +13,11 @@ function connectDB(onReady) {
   db = mysql.createConnection(dbConfig);
   db.connect((err) => {
     if (err) {
-      console.log('Retrying DB connection...');
-      setTimeout(() => connectDB(onReady), 2000);
-    } else {
-      console.log('Connected to MySQL');
-      onReady(db);
+      console.error('DB connection failed:', err.message);
+      process.exit(1);
     }
+    console.log('Connected to MySQL');
+    onReady(db);
   });
 }
 
