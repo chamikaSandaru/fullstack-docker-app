@@ -13,6 +13,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        env:
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
       - name: Build Docker images
         run: docker compose build
@@ -26,23 +28,27 @@ jobs:
           for i in $(seq 1 30); do
             if docker compose exec -T db mysqladmin ping -h localhost -uroot -proot --silent 2>/dev/null; then
               echo "MySQL is ready"
-              break
+              exit 0
             fi
             echo "Attempt $i/30..."
             sleep 2
           done
+          echo "MySQL failed to start"
+          exit 1
 
       - name: Wait for backend to be ready
         run: |
           echo "Waiting for backend..."
-          for i in $(seq 1 15); do
+          for i in $(seq 1 30); do
             if curl -sf http://localhost:5000/health > /dev/null 2>&1; then
               echo "Backend is ready"
-              break
+              exit 0
             fi
-            echo "Attempt $i/15..."
+            echo "Attempt $i/30..."
             sleep 2
           done
+          echo "Backend failed to start"
+          exit 1
 
       - name: Smoke test - backend health
         run: |
